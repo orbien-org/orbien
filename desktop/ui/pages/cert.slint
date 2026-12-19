@@ -1,6 +1,6 @@
 import { ScrollView, Button } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { IconPlus } from "../icons.slint";
+import { IconPlus, IconCert } from "../icons.slint";
 import { Tr } from "../i18n.slint";
 import { FormField, FormCombo, FormRow } from "tunnel/fields.slint";
 
@@ -544,6 +544,20 @@ export component CertPage inherits Rectangle {
             height: 38px;
             vertical-stretch: 0;
             spacing: 10px;
+
+            Rectangle {
+                width: 22px;
+                height: 38px;
+                horizontal-stretch: 0;
+                vertical-stretch: 0;
+                background: transparent;
+                IconCert {
+                    y: (parent.height - self.height) / 2;
+                    size: 22px;
+                    tint: Theme.accent;
+                }
+            }
+
             Text {
                 text: Tr.cert-title;
                 color: Theme.accent;
