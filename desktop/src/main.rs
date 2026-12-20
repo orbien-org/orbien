@@ -1222,12 +1222,8 @@ fn wire_tunnel_and_config(
                 toast_err(&ui, msg);
                 return;
             }
-            if let Err(msg) = require_port_field(
-                remote_port.as_str(),
-                i18n::tunnel_remote_port_required(loc),
-                i18n::tunnel_remote_port_invalid(loc),
-            ) {
-                toast_err(&ui, msg);
+            if !remote_port.trim().is_empty() && remote_port.trim().parse::<u16>().is_err() {
+                toast_err(&ui, i18n::tunnel_remote_port_invalid(loc));
                 return;
             }
         }

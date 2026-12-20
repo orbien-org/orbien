@@ -471,13 +471,6 @@ impl ClientConfig {
             }
             match proto.as_str() {
                 "tcp" | "udp" => {
-                    if t.remote_port == 0 {
-                        return Err(anyhow!(
-                            "tunnel `{}` remotePort is required for {}",
-                            t.name,
-                            proto
-                        ));
-                    }
                     if t.requires_local_service() {
                         let _ = t.service_host_port()?;
                     }

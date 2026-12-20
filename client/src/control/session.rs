@@ -666,13 +666,6 @@ fn validate_tunnel(p: &TunnelConfig) -> Result<()> {
             p.name
         ));
     }
-    if p.remote_port == 0 && matches!(p.protocol.as_str(), "tcp" | "udp") {
-        return Err(anyhow!(
-            "tunnel `{}` type {} requires remotePort > 0",
-            p.name,
-            p.protocol
-        ));
-    }
     match p.protocol.as_str() {
         "tcp" | "udp" | "http" | "https" => Ok(()),
         other => Err(anyhow!(
