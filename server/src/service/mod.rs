@@ -5,7 +5,8 @@ mod session_table;
 
 use crate::metrics::MemMetrics;
 use crate::tunnel::{
-    run_http_gw_listener, run_https_gw_listener, HttpGw, HttpsGw, PortTable, TunnelRegistry,
+    run_http_gw_listener, run_https_gw_listener, HttpGw, HttpsGw, NetType, PortTable,
+    TunnelRegistry,
 };
 use agent_registry::AgentRegistry;
 use anyhow::{anyhow, Result};
@@ -41,6 +42,17 @@ impl Service {
         if cfg.auth.token.is_empty() {
             tracing::warn!("auth.token is empty; authentication is disabled");
         }
+
+        let allow_ranges = cfg.allow_port_ranges()?;
+        if !allow_ranges.is_empty() {
+            tracing::info!(
+                ranges = ?allow_ranges,
+                "allowPorts configured; remote port range restricted"
+            );
+        }
+
+        let bind_addr = cfg.proxy_addr.clone();
+
         let http_gw = if cfg.http_gw_enabled() {
             Some(Arc::new(HttpGw::new(cfg.http_gw_port)))
         } else {
@@ -67,8 +79,12 @@ impl Service {
             tls_config,
             metrics: MemMetrics::new(),
             tunnel_registry: Arc::new(TunnelRegistry::new()),
-            tcp_ports: Arc::new(PortTable::new()),
-            udp_ports: Arc::new(PortTable::new()),
+            tcp_ports: Arc::new(PortTable::new(
+                &allow_ranges,
+                bind_addr.clone(),
+                NetType::Tcp,
+            )),
+            udp_ports: Arc::new(PortTable::new(&allow_ranges, bind_addr, NetType::Udp)),
             next_generation: AtomicU64::new(1),
         })
     }

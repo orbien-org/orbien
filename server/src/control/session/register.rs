@@ -79,20 +79,6 @@ impl Control {
         self.tunnel_registry.remove_if_owner(name, owner);
     }
 
-    fn claim_port(
-        &self,
-        ports: &PortTable,
-        port: u16,
-        name: &str,
-        owner: &TunnelOwner,
-    ) -> Result<()> {
-        if let Err(e) = ports.claim(port, name) {
-            self.release_name(name, owner);
-            return Err(e);
-        }
-        Ok(())
-    }
-
     async fn insert_tunnel(
         &self,
         name: String,
@@ -118,16 +104,31 @@ impl Control {
     }
 
     async fn register_tcp_tunnel(self: &Arc<Self>, np: &NewTunnel) -> Result<String> {
-        if np.remote_port <= 0 || np.remote_port > 65535 {
-            return Err(anyhow!("invalid remote_port"));
+        if np.remote_port > 65535 {
+            return Err(anyhow!("invalid remote_port {}", np.remote_port));
         }
 
         let limiter = Self::tunnel_transport(np)?;
         let bind_addr = self.cfg.proxy_addr.clone();
-        let remote_port = np.remote_port as u16;
         let name = np.tunnel_name.clone();
         let owner = self.claim_name(&name).await?;
-        self.claim_port(&self.tcp_ports, remote_port, &name, &owner)?;
+
+        let remote_port = if np.remote_port == 0 {
+            match self.tcp_ports.allocate(&name) {
+                Ok(p) => p,
+                Err(e) => {
+                    self.release_name(&name, &owner);
+                    return Err(e);
+                }
+            }
+        } else {
+            let p = np.remote_port as u16;
+            if let Err(e) = self.tcp_ports.claim(p, &name) {
+                self.release_name(&name, &owner);
+                return Err(e);
+            }
+            p
+        };
 
         let tunnel = match TcpTunnel::start(
             name.clone(),
@@ -169,17 +170,32 @@ impl Control {
     }
 
     async fn register_udp_tunnel(self: &Arc<Self>, np: &NewTunnel) -> Result<String> {
-        if np.remote_port <= 0 || np.remote_port > 65535 {
-            return Err(anyhow!("invalid remote_port"));
+        if np.remote_port > 65535 {
+            return Err(anyhow!("invalid remote_port {}", np.remote_port));
         }
 
         let limiter = Self::tunnel_transport(np)?;
         let bind_addr = self.cfg.proxy_addr.clone();
-        let remote_port = np.remote_port as u16;
         let name = np.tunnel_name.clone();
         let packet_size = self.cfg.udp_packet_size.max(512);
         let owner = self.claim_name(&name).await?;
-        self.claim_port(&self.udp_ports, remote_port, &name, &owner)?;
+
+        let remote_port = if np.remote_port == 0 {
+            match self.udp_ports.allocate(&name) {
+                Ok(p) => p,
+                Err(e) => {
+                    self.release_name(&name, &owner);
+                    return Err(e);
+                }
+            }
+        } else {
+            let p = np.remote_port as u16;
+            if let Err(e) = self.udp_ports.claim(p, &name) {
+                self.release_name(&name, &owner);
+                return Err(e);
+            }
+            p
+        };
 
         let tunnel = match UdpTunnel::start(
             name.clone(),

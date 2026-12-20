@@ -46,6 +46,9 @@ pub struct ServerConfig {
     )]
     pub udp_packet_size: usize,
 
+    #[serde(default, rename = "allowPorts", alias = "allow_ports")]
+    pub allow_ports: String,
+
     #[serde(default)]
     pub log: super::LogConfig,
 }
@@ -353,6 +356,42 @@ pub fn parse_host_port(raw: &str, default_port: u16) -> anyhow::Result<(String, 
     Ok((s.to_string(), default_port))
 }
 
+pub fn parse_allow_ports(raw: &str) -> anyhow::Result<Vec<(u16, u16)>> {
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return Ok(vec![]);
+    }
+    let mut ranges = Vec::new();
+    for part in raw.split(',') {
+        let part = part.trim();
+        if part.is_empty() {
+            continue;
+        }
+        if let Some((start, end)) = part.split_once('-') {
+            let start: u16 = start
+                .trim()
+                .parse()
+                .with_context(|| format!("invalid port range start in '{raw}'"))?;
+            let end: u16 = end
+                .trim()
+                .parse()
+                .with_context(|| format!("invalid port range end in '{raw}'"))?;
+            if end < start {
+                anyhow::bail!(
+                    "invalid port range '{part}' in '{raw}': end ({end}) < start ({start})"
+                );
+            }
+            ranges.push((start, end));
+        } else {
+            let port: u16 = part
+                .parse()
+                .with_context(|| format!("invalid port '{part}' in '{raw}'"))?;
+            ranges.push((port, port));
+        }
+    }
+    Ok(ranges)
+}
+
 impl Default for ServerConfig {
     fn default() -> Self {
         Self {
@@ -367,6 +406,7 @@ impl Default for ServerConfig {
             transport: ServerTransportConfig::default(),
             dashboard: DashboardConfig::default(),
             udp_packet_size: default_udp_packet_size(),
+            allow_ports: String::new(),
             log: super::LogConfig::default(),
         }
     }
@@ -409,6 +449,10 @@ impl ServerConfig {
 
     pub fn listen_port(&self) -> anyhow::Result<u16> {
         Ok(parse_host_port(&self.listen, default_listen_port())?.1)
+    }
+
+    pub fn allow_port_ranges(&self) -> anyhow::Result<Vec<(u16, u16)>> {
+        parse_allow_ports(&self.allow_ports)
     }
 
     pub fn complete(&mut self) {

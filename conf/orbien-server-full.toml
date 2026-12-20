@@ -14,6 +14,8 @@ udpPacketSize = 1500
 type = "token"
 token = "YOUR_TOKEN"
 
+allowPorts = "10000-20000,9000,15000-25000"
+
 [transport]
 tcpMux = true
 muxKeepaliveSecs = 30
