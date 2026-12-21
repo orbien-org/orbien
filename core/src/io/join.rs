@@ -24,7 +24,7 @@ where
     let cb = ByteCounter::new();
     let mut a = CountingStream::new(a, ca.clone());
     let mut b = CountingStream::new(b, cb.clone());
-
+    //双向异步拷贝转发
     let err = match copy_bidirectional_with_sizes(&mut a, &mut b, JOIN_BUF, JOIN_BUF).await {
         Ok(_) => None,
         Err(e) => Some(e),

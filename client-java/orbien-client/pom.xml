@@ -6,7 +6,7 @@
   <parent>
     <groupId>io.github.lxien</groupId>
     <artifactId>orbien</artifactId>
-    <version>3.10.0</version>
+    <version>3.11.0-beta.1</version>
   </parent>
 
   <artifactId>orbien-client</artifactId>
@@ -21,6 +21,14 @@
     <dependency>
       <groupId>io.netty</groupId>
       <artifactId>netty-codec</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.netty</groupId>
+      <artifactId>netty-transport-classes-epoll</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.netty</groupId>
+      <artifactId>netty-transport-classes-kqueue</artifactId>
     </dependency>
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>

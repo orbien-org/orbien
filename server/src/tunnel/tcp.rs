@@ -55,6 +55,7 @@ impl TcpTunnel {
                                 };
                                 let pname = tunnel_name.clone();
                                 let lim = limiter_spawn.clone();
+                                // 从接受到一个新的访问连接，放到独立线程处理
                                 tokio::spawn(async move {
                                     if let Err(e) = handle_ingress(ctl, &pname, stream, peer, lim).await
                                     {

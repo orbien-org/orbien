@@ -116,7 +116,7 @@ impl TunnelManager {
         let local_addr = entry.cfg.service.trim().to_string();
         if local_addr.is_empty() || svc_port == 0 {
             return Err(anyhow!(
-                "tunnel {} has empty or invalid service (local backend)",
+                "tunnel {} has empty or invalid service",
                 entry.cfg.name
             ));
         }
@@ -131,7 +131,7 @@ impl TunnelManager {
         })?;
         orbien_core::net::tune_tcp_stream(&local, entry.tcp_keepalive);
         let mut local = local;
-
+        // 处理代理协议
         if let Some(ver) = entry.proxy_protocol {
             if let Some((src, dst)) = addrs_from_start_data_conn(
                 &start.src_addr,

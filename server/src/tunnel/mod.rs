@@ -13,7 +13,7 @@ pub use https::{run_https_gw_listener, HttpsGw, HttpsTunnel};
 pub use manager::{
     format_local_addr, DetachedTunnel, RegisteredTunnel, TunnelManager, TunnelSummary,
 };
-pub use ports::PortTable;
+pub use ports::{NetType, PortTable};
 pub use registry::{TunnelOwner, TunnelRegistry};
 pub use tcp::TcpTunnel;
 pub use udp::UdpTunnel;

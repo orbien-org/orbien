@@ -27,3 +27,4 @@ base64 = { workspace = true }
 axum = { workspace = true }
 rust-embed = { workspace = true }
 chrono = { workspace = true }
+bit-vec = { workspace = true }

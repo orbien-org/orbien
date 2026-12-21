@@ -701,6 +701,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bit-vec"
+version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72503af1e72be411d74ca45cd6b309878fcb35354e252fc2a3a8bda3a97082a0"
+dependencies = [
+ "borsh",
+ "serde",
+]
+
+[[package]]
 name = "bit_field"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -785,8 +795,22 @@ version = "1.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a88b7ea17d208c4193f2c1e6de3c35fe71f98c96982d5ced308bdcc749ff6e1f"
 dependencies = [
+ "borsh-derive",
  "bytes",
  "cfg_aliases",
+]
+
+[[package]]
+name = "borsh-derive"
+version = "1.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "12cdfe656708a01f89b451a7d36466e6fe6c414de0aa18fc54f864f6f9ca9f56"
+dependencies = [
+ "once_cell",
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.3",
 ]
 
 [[package]]
@@ -4095,7 +4119,7 @@ dependencies = [
 
 [[package]]
 name = "orbien-client"
-version = "3.10.0"
+version = "3.11.0-beta.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4116,7 +4140,7 @@ dependencies = [
 
 [[package]]
 name = "orbien-core"
-version = "3.10.0"
+version = "3.11.0-beta.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -4150,7 +4174,7 @@ dependencies = [
 
 [[package]]
 name = "orbien-desktop"
-version = "3.10.0"
+version = "3.11.0-beta.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4184,11 +4208,12 @@ dependencies = [
 
 [[package]]
 name = "orbien-server"
-version = "3.10.0"
+version = "3.11.0-beta.1"
 dependencies = [
  "anyhow",
  "axum",
  "base64 0.22.1",
+ "bit-vec 0.10.2",
  "chrono",
  "clap",
  "httparse",
@@ -7710,7 +7735,7 @@ version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b5f6765e852b9b4dc8e2a76843e4d64d1cea8e79bcde0b6901aea8e7c7f08282"
 dependencies = [
- "bit-vec",
+ "bit-vec 0.9.1",
  "time",
 ]
 
