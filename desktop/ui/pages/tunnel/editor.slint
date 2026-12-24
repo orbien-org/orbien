@@ -8,7 +8,7 @@ export component TunnelEditor inherits Rectangle {
     in-out property <string> edit-name: "";
     in-out property <string> edit-local-ip: "127.0.0.1";
     in-out property <string> edit-local-port: "8080";
-    in-out property <string> edit-remote-port: "9000";
+    in-out property <string> edit-remote-port: "";
     in-out property <string> edit-domains: "";
     in-out property <string> edit-locations: "";
     in-out property <string> edit-basic-auth-user: "";
@@ -110,14 +110,14 @@ export component TunnelEditor inherits Rectangle {
             FormField {
                 label: Tr.tunnel-remote-port;
                 value <=> root.edit-remote-port;
-                placeholder: "9000";
+                placeholder: Tr.tunnel-remote-port-hint;
             }
         }
 
         if root.is-socks5: FormField {
             label: Tr.tunnel-remote-port;
             value <=> root.edit-remote-port;
-            placeholder: "9000";
+            placeholder: Tr.tunnel-remote-port-hint;
         }
 
         if root.is-socks5: FormRow {

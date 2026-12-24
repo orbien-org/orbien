@@ -367,7 +367,7 @@ fn reset_tunnel_form(ui: &AppWindow) {
     ui.set_tunnel_edit_name("".into());
     ui.set_tunnel_edit_local_ip("127.0.0.1".into());
     ui.set_tunnel_edit_local_port("8080".into());
-    ui.set_tunnel_edit_remote_port("9000".into());
+    ui.set_tunnel_edit_remote_port("".into());
     ui.set_tunnel_edit_domains("".into());
     ui.set_tunnel_edit_locations("".into());
     ui.set_tunnel_edit_basic_auth_user("".into());
@@ -394,7 +394,11 @@ fn fill_tunnel_form(ui: &AppWindow, row: &TunnelRow) {
     ui.set_tunnel_edit_type_index(type_index(row.tunnel_type.as_str()));
     ui.set_tunnel_edit_local_ip(row.local_ip.clone());
     ui.set_tunnel_edit_local_port(row.local_port.clone());
-    ui.set_tunnel_edit_remote_port(row.remote_port.clone());
+    ui.set_tunnel_edit_remote_port(if row.remote_port.as_str() == "0" {
+        "".into()
+    } else {
+        row.remote_port.clone()
+    });
     ui.set_tunnel_edit_domains(row.domains.clone());
     ui.set_tunnel_edit_locations(row.locations.clone());
     ui.set_tunnel_edit_basic_auth_user(row.basic_auth_user.clone());
@@ -467,6 +471,7 @@ fn collect_tunnel_form(ui: &AppWindow) -> TunnelRow {
     let is_http = ty == "http";
     let is_https = ty == "https";
     let plugin = is_https && ui.get_tunnel_edit_plugin_tls_term();
+    let remote_port = ui.get_tunnel_edit_remote_port();
     TunnelRow {
         name: ui.get_tunnel_edit_name(),
         tunnel_type: ty.into(),
@@ -480,10 +485,10 @@ fn collect_tunnel_form(ui: &AppWindow) -> TunnelRow {
         } else {
             ui.get_tunnel_edit_local_port()
         },
-        remote_port: if is_http || is_https {
+        remote_port: if is_http || is_https || remote_port.trim().is_empty() {
             "0".into()
         } else {
-            ui.get_tunnel_edit_remote_port()
+            remote_port
         },
         remote_addr: "".into(),
         domains: if is_http || is_https {
@@ -1184,12 +1189,8 @@ fn wire_tunnel_and_config(
         let remote_port = ui.get_tunnel_edit_remote_port();
 
         if is_socks5 {
-            if let Err(msg) = require_port_field(
-                remote_port.as_str(),
-                i18n::tunnel_remote_port_required(loc),
-                i18n::tunnel_remote_port_invalid(loc),
-            ) {
-                toast_err(&ui, msg);
+            if !remote_port.trim().is_empty() && remote_port.trim().parse::<u16>().is_err() {
+                toast_err(&ui, i18n::tunnel_remote_port_invalid(loc));
                 return;
             }
             if ui.get_tunnel_edit_plugin_username().trim().is_empty() {

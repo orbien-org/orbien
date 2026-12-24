@@ -70,10 +70,6 @@ pub fn tunnel_local_port_required(locale: Locale) -> String {
     msg(locale, "msg.tunnel-local-port-required")
 }
 
-pub fn tunnel_remote_port_required(locale: Locale) -> String {
-    msg(locale, "msg.tunnel-remote-port-required")
-}
-
 pub fn tunnel_local_port_invalid(locale: Locale) -> String {
     msg(locale, "msg.tunnel-local-port-invalid")
 }
